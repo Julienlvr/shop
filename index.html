@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Caisse du shop de pêche</title>
+<meta name="claude:search" content="Caisse et suivi de stock pour un petit shop de pêche de lodge, en euros, pensée pour une tablette. Recherche d’articles par nom avec suggestions et photos, remises pour les guides, paiement carte ou espèces, annulation de vente, stock mis à jour à chaque vente, sauvegardes automatiques et fichier de sauvegarde.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caisse">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#EDF1F1;--card:#FFF;--ink:#16302E;--mute:#5E7370;--line:#D3DCDB;--spruce:#1E3B38;--on:#FFF;--berry:#B2323F;--berrybg:#F9E4E6;--gold:#C99A2E;--band:#F4F7F7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101C1B;--card:#182927;--ink:#E4EEEC;--mute:#93AAA6;--line:#2A403D;--spruce:#6FB5A8;--on:#0E1A19;--berry:#F08A93;--berrybg:#3A1F23;--gold:#E0B650;--band:#1D312F}}
+:root[data-theme="dark"]{--bg:#101C1B;--card:#182927;--ink:#E4EEEC;--mute:#93AAA6;--line:#2A403D;--spruce:#6FB5A8;--on:#0E1A19;--berry:#F08A93;--berrybg:#3A1F23;--gold:#E0B650;--band:#1D312F}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Familjen Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:22px;margin:4px 0 2px}
+h2{font-size:17px;margin:0 0 8px}
+.sub,.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.note{background:var(--card);border:1px dashed var(--gold);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--mute);margin-bottom:14px}
+nav{display:flex;margin-bottom:14px;border-bottom:2px solid var(--line)}
+nav button{flex:1;background:none;border:0;padding:10px 2px;font:600 14px "Familjen Grotesk",sans-serif;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer}
+nav button[aria-selected="true"]{color:var(--spruce);border-bottom-color:var(--spruce)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.alert{background:var(--berrybg);color:var(--berry);border-left:5px solid var(--berry);padding:10px 12px;border-radius:6px;margin-bottom:14px;font-weight:600;font-size:14px}
+.panel{background:var(--card);border-radius:10px;padding:14px;margin-bottom:14px;border:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+.grow{flex:1}
+.btn{font:600 15px "Familjen Grotesk",sans-serif;border:0;border-radius:8px;padding:10px 14px;background:var(--spruce);color:var(--on);cursor:pointer}
+.btn.alt{background:none;color:var(--spruce);border:1.5px solid var(--spruce)}
+.btn.warn{background:none;color:var(--berry);border:1.5px solid var(--berry)}
+.btn.sm{padding:5px 9px;font-size:13px}
+.line{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line .n{flex:1;min-width:0}
+.line small{display:block;color:var(--mute)}
+.q{display:flex;align-items:center;gap:6px}
+.q button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--spruce);background:none;color:var(--spruce);font-size:18px;line-height:1;cursor:pointer}
+.sum{display:flex;justify-content:space-between;color:var(--mute);font-size:15px;margin-top:6px}
+.sum.t{align-items:baseline}.sum.t b{font-size:34px;color:var(--ink)}
+.pay{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.pay button{padding:12px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px "Familjen Grotesk",sans-serif;cursor:pointer}
+.pay button[aria-pressed="true"]{border-color:var(--spruce);background:var(--spruce);color:var(--on)}
+.big{width:100%;padding:14px;font-size:17px}
+.big:disabled{opacity:.4;cursor:not-allowed}
+.empty{color:var(--mute);padding:8px 0;font-size:14px}
+.low{color:var(--berry);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat span{display:block;color:var(--mute);font-size:13px}.stat b{font-size:20px}
+.sk{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sk:last-child{border-bottom:0}
+.sk .f{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
+.sk .f input{width:80px;padding:6px 8px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:720px}
+th{text-align:left;padding:6px 8px;border-bottom:2px solid var(--line);color:var(--mute);font-weight:600;white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.b td{background:var(--band)}
+tr.x td{color:var(--mute);text-decoration:line-through}
+tr.x td:last-child,tr.x td:nth-last-child(2){text-decoration:none}
+textarea{width:100%;height:110px;font:12px/1.3 ui-monospace,Menlo,monospace}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--spruce);color:var(--on);padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5;max-width:90%}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+.big-in{width:100%;font-size:18px;padding:13px 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 6px;color:var(--ink);font:600 14px "Familjen Grotesk",sans-serif;cursor:pointer}
+.tile small{font-weight:400;color:var(--mute)}.tile:disabled{opacity:.45;cursor:not-allowed}
+.tile img,.tile .ph{width:68px;height:68px}
+.thb{display:inline-flex;flex-direction:column;align-items:center;cursor:pointer;flex:none}
+.thb img,.thb .ph{width:52px;height:52px}
+img{object-fit:cover;border-radius:10px;display:block}
+.ph{display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--band);border:1px dashed var(--line);color:var(--mute);font:700 22px "Familjen Grotesk",sans-serif}
+[hidden]{display:none!important}.sk .f input{font-size:16px}.sk .f input[type=date]{width:150px}
+</style>
+</head>
+<body>
+<main>
+<h1>Caisse du shop de pêche</h1>
+<p class="sub">Vente, stock et suivi en un seul endroit. Prix en euros.</p>
+<div class="note">Maquette de travail : les données restent dans ce navigateur, avec des copies automatiques (voir Réglages). La liaison avec vos Google Sheets est l’étape suivante.</div>
+<div id="alerts"></div>
+<nav role="tablist">
+<button role="tab" id="t-caisse" aria-selected="true" onclick="show('caisse')">Caisse</button>
+<button role="tab" id="t-stock" aria-selected="false" onclick="show('stock')">Stock</button>
+<button role="tab" id="t-ventes" aria-selected="false" onclick="show('ventes')">Ventes</button>
+<button role="tab" id="t-reglages" aria-selected="false" onclick="show('reglages')">Réglages</button>
+</nav>
+
+<section id="v-caisse">
+<div class="panel">
+<input class="big-in" id="q" type="search" placeholder="Rechercher un article (ex. leurre, hameçon…)" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="tiles()" onkeydown="if(event.key==='Enter')pickFirst()">
+<div class="tiles" id="tiles"></div>
+</div>
+<div class="panel">
+<div id="cart"></div>
+<div class="row" style="margin-top:10px"><label for="guide">Remise guide</label><select id="guide" class="grow" onchange="gsel=this.value;render()"></select></div>
+<div class="sum"><span>Sous-total</span><span id="sub"></span></div>
+<div class="sum"><span id="dl">Remise</span><span id="dv"></span></div>
+<div class="sum t"><span>Total à payer</span><b id="tot"></b></div>
+<div class="pay"><button id="p-carte" aria-pressed="true" onclick="setPay('Carte')">Carte</button><button id="p-especes" aria-pressed="false" onclick="setPay('Espèces')">Espèces</button><button id="p-mixte" aria-pressed="false" onclick="setPay('Mixte')">Mixte</button></div>
+<div id="cashbox" class="row" style="margin-bottom:10px" hidden><label for="given" id="givenlbl">Somme donnée</label><input id="given" class="grow" inputmode="decimal" placeholder="€" oninput="payUI()"><b id="chgmsg"></b></div>
+<button class="btn big" id="ok" onclick="checkout()" disabled>Valider la vente</button>
+<button class="btn warn big" id="clr" style="margin-top:8px" onclick="clearCart()" disabled>Annuler la vente en cours</button>
+</div>
+</section>
+
+<section id="v-stock" hidden>
+<div class="panel">
+<h2>Nouveau produit</h2>
+<p class="hint">Seul le prix est obligatoire. Le nom, la photo, la quantité et l’alerte peuvent être ajoutés plus tard. Pour la photo, prenez le produit exact, dans la bonne couleur.</p>
+<div class="row">
+<label class="thb"><span id="nth"><span class="ph">+</span></span><small>Photo</small><input type="file" accept="image/*" id="nimg" hidden></label>
+<input class="grow" id="nn" placeholder="Nom (facultatif)" style="min-width:130px">
+<input id="np" placeholder="Prix de vente (€) *" inputmode="decimal" style="width:130px"><input id="nb" placeholder="Prix d’achat (€)" inputmode="decimal" style="width:120px">
+<input id="nq" placeholder="Quantité" inputmode="numeric" style="width:90px">
+<input id="ns" placeholder="Alerte à" inputmode="numeric" style="width:90px">
+<button class="btn" onclick="addProduct()">Enregistrer</button>
+</div>
+</div>
+<div class="panel" id="stockList"></div>
+</section>
+
+<section id="v-ventes" hidden>
+<div class="grid" id="stats"></div>
+<div class="panel">
+<h2>Aperçu du Google Sheet « Ventes »</h2>
+<p class="hint">Une ligne par article vendu. Un même N° de vente correspond à un même passage en caisse. Une vente annulée est supprimée de la liste et le stock est rétabli.</p>
+<div class="tw" id="salesTbl"></div>
+</div>
+</section>
+
+<section id="v-reglages" hidden>
+<div class="panel"><h2>Guides et remises</h2><div id="gList"></div>
+<div class="row" style="margin-top:10px"><input class="grow" id="gn" placeholder="Nom du guide"><input id="gp" placeholder="Remise %" inputmode="decimal" style="width:100px"><button class="btn" onclick="addGuide()">Ajouter</button></div></div>
+<div class="panel"><h2>Corrections de stock</h2><p class="hint">Les 10 dernières corrections (stock compté différent du stock de l’application).</p><div id="adjList"></div></div>
+<div class="panel"><h2>Sauvegardes</h2>
+<p class="hint" id="bk"></p>
+<div class="row"><button class="btn" onclick="dl()">Télécharger un fichier de sauvegarde</button><label class="btn alt">Importer un fichier<input type="file" accept=".json,application/json" id="impf" hidden></label></div>
+<div id="bkList" style="margin-top:10px"></div></div>
+<div class="panel"><h2>Export du stock pour Google Sheet</h2>
+<textarea id="csvs" readonly aria-label="Export CSV du stock"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn alt" onclick="copyCsv('csvs')">Copier</button></div></div>
+<div class="panel"><h2>Export des ventes pour Google Sheet</h2>
+<textarea id="csv" readonly aria-label="Export CSV des ventes"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn alt" onclick="copyCsv('csv')">Copier</button></div></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+var KEY="caisse-peche-v2",KC="caisse-peche-copie",KB="caisse-peche-jours";
+var DEMO={seq:0,guides:[{name:"Lars",pct:15},{name:"Anna",pct:10}],products:[
+{code:"7350001",name:"Leurre Wobbler 9 cm",price:11.9,qty:14,min:5},
+{code:"7350002",name:"Bobine de fil 0,25 mm",price:17.5,qty:4,min:5},
+{code:"7350003",name:"Hameçons n°6 (lot de 10)",price:5.5,qty:22,min:8},
+{code:"7350004",name:"Épuisette pliante",price:39,qty:3,min:2},
+{code:"7350005",name:"Permis de pêche (1 jour)",price:22,qty:30,min:10}],sales:[]};
+function rd(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
+function fixS(d){if(!d||!Array.isArray(d.products)||!Array.isArray(d.sales))return null;d.guides=Array.isArray(d.guides)?d.guides:[];delete d.cats;return d}
+var S=fixS(rd(KEY))||fixS(rd(KC))||fixS(JSON.parse(JSON.stringify(DEMO))),cart={},pay="Carte",gsel="",pend=null,pdel=null,prs=null,savedAt=null,newImg="";
+function noImg(){return JSON.stringify(S,function(k,v){return k==="img"?undefined:v})}
+function save(){var j=JSON.stringify(S);try{localStorage.setItem(KEY,j);var nj=noImg();localStorage.setItem(KC,nj);var b=rd(KB)||[],d=new Date().toISOString().slice(0,10);b=b.filter(function(x){return x.d!==d});b.push({d:d,j:nj});localStorage.setItem(KB,JSON.stringify(b.slice(-7)));savedAt=new Date()}catch(e){toast("Sauvegarde impossible : espace plein")}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function eur(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}
+function r2(n){return Math.round(n*100)/100}
+function $(i){return document.getElementById(i)}
+function find(c){return S.products.find(function(p){return p.code===String(c).trim()})}
+function toast(m){var t=$("toast");t.textContent=m;t.className="on";clearTimeout(t._h);t._h=setTimeout(function(){t.className=""},2200)}
+var VIEWS=["caisse","stock","ventes","reglages"];
+function show(v){VIEWS.forEach(function(k){$("v-"+k).hidden=k!==v;$("t-"+k).setAttribute("aria-selected",k===v)});render()}
+
+function nz(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function lev(a,b){var m=[],i,j;for(i=0;i<=a.length;i++)m[i]=[i];for(j=1;j<=b.length;j++)m[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function tok(t,w){if(w.indexOf(t)>=0)return 1;if(t.length<4)return 0;return(lev(t,w.slice(0,t.length))<=1||lev(t,w)<=1)?2:0}
+function matches(q){var ts=nz(q).split(/\s+/).filter(Boolean);if(!ts.length)return S.products.slice();var out=[];S.products.forEach(function(p){var ws=nz(p.name).split(/[^a-z0-9]+/).filter(Boolean),sc=0;for(var i=0;i<ts.length;i++){var best=0;ws.forEach(function(w){var r=tok(ts[i],w);if(r&&(!best||r<best))best=r});if(!best){sc=-1;break}sc+=best}if(sc>=0)out.push({p:p,s:sc})});out.sort(function(a,b){return a.s-b.s});return out.map(function(x){return x.p})}
+function th(p){return p.img&&String(p.img).indexOf("data:image/")===0?'<img src="'+p.img+'" alt="">':'<span class="ph">'+esc((p.name||"?").charAt(0).toUpperCase())+"</span>"}
+function tiles(){var m=matches($("q").value);$("tiles").innerHTML=m.length?m.map(function(p){return'<button class="tile" data-c="'+esc(p.code)+'"'+(p.qty<1?" disabled":"")+">"+th(p)+"<span>"+esc(p.name)+"</span><small>"+eur(p.price)+" · "+(p.qty<1?"épuisé":p.qty+" en stock")+"</small></button>"}).join(""):'<div class="empty">Aucun article trouvé. Vérifiez l’orthographe ou ajoutez-le dans Stock.</div>'}
+function pick(c){$("q").value="";add(c)}
+function pickFirst(){var m=matches($("q").value).filter(function(p){return p.qty>0});if(m.length)pick(m[0].code)}
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest(".tile");if(t&&!t.disabled)pick(t.dataset.c)});
+
+function img(f,cb,done){var u=URL.createObjectURL(f),i=new Image();function end(){URL.revokeObjectURL(u);if(done)done()}i.onload=function(){try{var s=Math.min(1,240/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.75))}catch(e){toast("Photo trop lourde, essayez une autre")}end()};i.onerror=function(){toast("Format non pris en charge. Utilisez une photo JPG ou PNG.");end()};i.src=u}
+function rNew(){$("nth").innerHTML=newImg?'<img src="'+newImg+'" alt="">':'<span class="ph">+</span>'}
+document.addEventListener("change",function(e){var t=e.target;if(t.type!=="file"||!t.files[0])return;var f=t.files[0],clr=function(){t.value=""};if(t.id==="nimg")img(f,function(d){newImg=d;rNew();toast("Photo ajoutée")},clr);else if(t.id==="impf"){imp(f);clr()}else if(t.dataset.c)img(f,function(d){find(t.dataset.c).img=d;save();render();toast("Photo enregistrée")},clr)});
+
+function add(c){var p=find(c),n=(cart[c]||0)+1;if(n>p.qty){toast("Stock insuffisant : "+p.qty+" en rayon");return false}cart[c]=n;render();return true}
+function chg(c,d){var p=find(c),n=(cart[c]||0)+d;if(n<=0)delete cart[c];else if(n<=p.qty)cart[c]=n;else toast("Stock insuffisant");render()}
+function setPay(m){pay=m;$("given").value="";render()}
+function guide(){return gsel===""?null:S.guides[+gsel]||null}
+function pct(){var g=guide();return g?g.pct:0}
+function lt(q,p,d){var v=r2(q*p*(1-d/100));return d>0?Math.ceil(v):v}
+function calc(){var sub=0,tot=0,d=pct();Object.keys(cart).forEach(function(c){var p=find(c);sub+=p.price*cart[c];tot+=lt(cart[c],p.price,d)});return{sub:r2(sub),tot:r2(tot)}}
+function clearCart(){cart={};gsel="";$("given").value="";render();toast("Vente en cours annulée")}
+function checkout(){var ks=Object.keys(cart);if(!ks.length)return;var k0=calc().tot,gv0=parse($("given").value);if(pay==="Mixte"&&!(gv0>0&&gv0<k0))return;if(pay==="Espèces"&&gv0!=null&&gv0<k0)return;var g=guide(),d=pct(),t=0;S.seq=S.sales.reduce(function(m,s){return Math.max(m,parseInt(String(s.id).slice(2),10)||0)},S.seq||0)+1;
+var items=ks.map(function(c){var p=find(c);p.qty-=cart[c];t+=lt(cart[c],p.price,d);return{code:c,name:p.name,qty:cart[c],price:p.price}});
+S.sales.push({id:"V-"+String(S.seq).padStart(4,"0"),time:new Date().toISOString(),items:items,pct:d,guide:g?g.name:"",total:r2(t),pay:pay,cash:pay==="Mixte"?gv0:pay==="Espèces"?r2(t):0,card:pay==="Mixte"?r2(t-gv0):pay==="Carte"?r2(t):0,status:"Validée"});
+var rend=pay==="Espèces"&&gv0!=null?" — rendre "+eur(r2(gv0-t)):"";save();cart={};gsel="";$("given").value="";render();toast("Vente enregistrée : "+eur(r2(t))+" ("+pay+")"+rend)}
+function askCancel(id){if(pend===id){var s=S.sales.find(function(x){return x.id===id});S.sales=S.sales.filter(function(x){return x.id!==id});s.items.forEach(function(i){var p=find(i.code);if(p)p.qty+=i.qty});pend=null;save();render();toast("Vente "+id+" annulée, stock rétabli");return}pend=id;setTimeout(function(){if(pend===id){pend=null;render()}},4000);render()}
+
+function addProduct(){var n=$("nn").value.trim(),p=parseFloat($("np").value.replace(",",".")),q=parseInt($("nq").value,10),m=parseInt($("ns").value,10),b=parseFloat($("nb").value.replace(",","."));if(isNaN(p)||p<0){toast("Le prix est obligatoire");return}
+S.products.push({code:"P"+Date.now().toString(36),name:n||"Article "+(S.products.length+1),price:p,qty:isNaN(q)?0:q,min:isNaN(m)?3:m,buy:isNaN(b)||b<0?null:b,img:newImg});if(q>0)(S.deliveries=S.deliveries||[]).push({d:isoDay(),code:S.products[S.products.length-1].code,q:q});
+newImg="";["nn","np","nb","nq","ns"].forEach(function(i){$(i).value=""});rNew();save();render();toast("Produit ajouté")}
+function upd(c,f,v){var p=find(c);if(f==="name"){v=String(v).trim();if(!v)return;p.name=v}else if(f==="buy"&&String(v).trim()===""){p.buy=null}else{v=parseFloat(String(v).replace(",","."));if(isNaN(v)||v<0)return;p[f]=v}save();render()}
+function isoDay(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function restock(c){var n=parseInt($("r-"+c).value,10);if(!n||n<1)return;find(c).qty+=n;(S.deliveries=S.deliveries||[]).push({d:$("d-"+c).value||isoDay(),code:c,q:n});save();render();toast("Stock mis à jour")}
+function parse(v){v=parseFloat(String(v).replace(",","."));return isNaN(v)?null:v}
+function payUI(){var t=calc().tot,has=Object.keys(cart).length>0,g=parse($("given").value),ok=has,msg="";$("cashbox").hidden=pay==="Carte"||!has;if(pay==="Espèces"){$("givenlbl").textContent="Somme donnée par le client";if(g!=null){if(g>=t)msg="À rendre : "+eur(r2(g-t));else{msg="Il manque "+eur(r2(t-g));ok=false}}}else if(pay==="Mixte"){$("givenlbl").textContent="Part payée en espèces";if(g==null||g<=0||g>=t){msg="Part entre 0 et "+eur(t);ok=false}else msg="Reste par carte : "+eur(r2(t-g))}$("chgmsg").textContent=msg;$("ok").disabled=!ok}
+function fixQty(c){var n=parseInt($("k-"+c).value,10);if(isNaN(n)||n<0){toast("Saisissez le stock réel compté");return}var p=find(c);(S.adjusts=S.adjusts||[]).push({t:new Date().toISOString(),code:c,name:p.name,old:p.qty,new:n});p.qty=n;if(cart[c]>n){if(n>0)cart[c]=n;else delete cart[c]}save();render();toast("Stock corrigé : "+n)}
+function askDel(c){if(pdel===c){S.products=S.products.filter(function(p){return p.code!==c});delete cart[c];pdel=null;save();render();toast("Produit supprimé");return}pdel=c;setTimeout(function(){if(pdel===c){pdel=null;render()}},4000);render()}
+function addGuide(){var n=$("gn").value.trim(),p=parseFloat($("gp").value.replace(",","."));if(!n||isNaN(p)||p<0||p>100){toast("Nom et remise entre 0 et 100 %");return}S.guides.push({name:n,pct:p});$("gn").value="";$("gp").value="";save();render()}
+function updGuide(i,v){v=parseFloat(String(v).replace(",","."));if(isNaN(v)||v<0||v>100)return;S.guides[i].pct=v;save();render()}
+function delGuide(i){S.guides.splice(i,1);gsel="";save();render()}
+
+function dt(s){var d=new Date(s.time);return[d.toLocaleDateString("fr-FR"),d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})]}
+function num(n){return String(n).replace(".",",")}
+function split(s){if(s.pay==="Mixte")return{card:s.card||0,cash:s.cash||0};return s.pay==="Espèces"?{card:0,cash:s.total}:{card:s.total,cash:0}}
+function rows(s){var d=dt(s),sp=split(s);return s.items.map(function(i,n){return[d[0],s.id,i.name,i.qty,num(i.price),s.guide||"",num(lt(i.qty,i.price,s.pct)),s.pay,n===0?num(sp.card):"",n===0?num(sp.cash):""]})}
+function csv(){var h=["Date","N° vente","Article","Qté","Prix unitaire (€)","Guide","Total ligne (€)","Paiement","Carte (€)","Espèces (€)"];return[h].concat([].concat.apply([],S.sales.map(rows))).map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(";")}).join("\n")}
+function stockCsv(){var D=S.deliveries||[],ds=D.map(function(x){return x.d}).filter(function(d,i,a){return a.indexOf(d)===i}).sort();return[["Article","Prix d’achat (€)","Prix de vente (€)","Quantité","Seuil d’alerte"].concat(ds.map(function(d){return"Livraison du "+new Date(d).toLocaleDateString("fr-FR")}))].concat(S.products.map(function(p){return[p.name,p.buy==null?"":num(p.buy),num(p.price),p.qty,p.min].concat(ds.map(function(d){var s=D.filter(function(x){return x.d===d&&x.code===p.code}).reduce(function(a,x){return a+x.q},0);return s||""}))})).map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(";")}).join("\n")}
+function copyCsv(id){var t=$(id);t.select();try{navigator.clipboard.writeText(t.value).then(function(){toast("Export copié")},function(){toast("Sélectionnez le texte et copiez-le")})}catch(e){toast("Sélectionnez le texte et copiez-le")}}
+function dl(){var b=new Blob([noImg()],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="caisse-sauvegarde-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove()}
+function imp(f){var r=new FileReader();r.onload=function(){try{var d=fixS(JSON.parse(r.result));if(!d)throw 0;d.products.forEach(function(p){var o=find(p.code);if(!p.img&&o&&o.img)p.img=o.img});S=d;cart={};save();render();toast("Sauvegarde importée")}catch(e){toast("Fichier non valide")}};r.readAsText(f)}
+function copies(){var l=[],c=null;try{c=localStorage.getItem(KC)}catch(e){}if(c)l.push({n:"Copie automatique (la plus récente)",j:c});(rd(KB)||[]).slice().reverse().forEach(function(x){l.push({n:"Copie du "+new Date(x.d).toLocaleDateString("fr-FR"),j:x.j})});return l}
+function askRestore(i){if(prs===i){try{var d=fixS(JSON.parse(copies()[i].j));if(!d)throw 0;d.products.forEach(function(p){var o=find(p.code);if(!p.img&&o&&o.img)p.img=o.img});S=d;cart={};save();prs=null;render();toast("Copie restaurée")}catch(e){toast("Copie illisible")}return}prs=i;setTimeout(function(){if(prs===i){prs=null;render()}},4000);render()}
+
+function render(){
+var low=S.products.filter(function(p){return p.qty<=p.min});
+$("alerts").innerHTML=low.length?'<div class="alert">À recommander ('+low.length+') : '+low.map(function(p){return esc(p.name)+" ("+p.qty+")"}).join(", ")+"</div>":"";
+tiles();
+var ks=Object.keys(cart),k=calc();
+$("cart").innerHTML=ks.length?ks.map(function(c){var p=find(c);return'<div class="line"><div class="n">'+esc(p.name)+"<small>"+eur(p.price)+'</small></div><div class="q"><button aria-label="Retirer un" onclick="chg(\''+esc(c)+'\',-1)">−</button><b>'+cart[c]+'</b><button aria-label="Ajouter un" onclick="chg(\''+esc(c)+'\',1)">+</button></div><b>'+eur(r2(p.price*cart[c]))+"</b></div>"}).join(""):'<div class="empty">Panier vide. Cherchez un article ci-dessus et touchez-le pour l’ajouter.</div>';
+$("guide").innerHTML='<option value="">Aucune remise</option>'+S.guides.map(function(g,i){return'<option value="'+i+'">'+esc(g.name)+" (−"+num(g.pct)+" %)</option>"}).join("");$("guide").value=gsel;
+$("sub").textContent=eur(k.sub);$("dl").textContent=guide()?"Remise guide "+guide().name+" (−"+num(pct())+" %)":"Remise";$("dv").textContent=guide()?"−"+eur(r2(k.sub-k.tot)):eur(0);$("tot").textContent=eur(k.tot);
+$("clr").disabled=!ks.length;payUI();
+$("p-carte").setAttribute("aria-pressed",pay==="Carte");$("p-mixte").setAttribute("aria-pressed",pay==="Mixte");$("p-especes").setAttribute("aria-pressed",pay==="Espèces");
+$("stockList").innerHTML=S.products.length?S.products.map(function(p){var c=esc(p.code);return'<div class="sk"><div class="row" style="flex-wrap:nowrap"><label class="thb"><span>'+th(p)+'</span><input type="file" accept="image/*" hidden data-c="'+c+'"></label><input class="grow" value="'+esc(p.name)+'" aria-label="Nom du produit" onchange="upd(\''+c+'\',\'name\',this.value)"></div><div class="'+(p.qty<=p.min?"low":"")+'"><b>'+p.qty+"</b> en stock"+(p.qty<=p.min?" · à recommander":"")+'</div><div class="f">Prix <input value="'+p.price+'" inputmode="decimal" aria-label="Prix en euros" onchange="upd(\''+c+'\',\'price\',this.value)"> € Achat <input value="'+(p.buy==null?"":p.buy)+'" placeholder="—" inputmode="decimal" aria-label="Prix d’achat en euros" onchange="upd(\''+c+'\',\'buy\',this.value)"> € Alerte à <input value="'+p.min+'" inputmode="numeric" aria-label="Seuil d’alerte" onchange="upd(\''+c+'\',\'min\',this.value)"> Stock réel <input id="k-'+c+'" placeholder="compté" inputmode="numeric" aria-label="Stock réel compté"><button class="btn alt sm" onclick="fixQty(\''+c+'\')">Corriger</button> Réception <input id="r-'+c+'" placeholder="+ qté" inputmode="numeric" aria-label="Quantité reçue"> livré le <input type="date" id="d-'+c+'" value="'+isoDay()+'" aria-label="Date de livraison"><button class="btn sm" onclick="restock(\''+c+'\')">Ajouter au stock</button><button class="btn '+(pdel===p.code?"warn":"alt")+' sm" onclick="askDel(\''+c+'\')">'+(pdel===p.code?"Confirmer la suppression":"Supprimer")+"</button></div></div>"}).join(""):'<div class="empty">Aucun produit.</div>';
+var today=new Date().toDateString(),ts=S.sales.filter(function(s){return s.status==="Validée"&&new Date(s.time).toDateString()===today});
+function sm(m){return r2(ts.reduce(function(x,s){var sp=split(s);return x+(m==="Carte"?sp.card:m==="Espèces"?sp.cash:s.total)},0))}
+var rem=r2(ts.reduce(function(x,s){return x+s.items.reduce(function(y,i){return y+i.qty*i.price},0)-s.total},0));
+$("stats").innerHTML=[["Total du jour",eur(sm())],["Ventes",ts.length],["Carte",eur(sm("Carte"))],["Espèces",eur(sm("Espèces"))],["Remises guides",eur(rem)]].map(function(a){return'<div class="stat"><span>'+a[0]+"</span><b>"+a[1]+"</b></div>"}).join("");
+var h='<table><thead><tr>'+["Date","N° vente","Article","Qté","Prix unit.","Guide","Total ligne","Paiement","Carte","Espèces",""].map(function(x){return"<th>"+x+"</th>"}).join("")+"</tr></thead><tbody>";
+S.sales.slice().reverse().forEach(function(s,si){rows(s).forEach(function(r,ri){var act="";if(ri===0&&s.status==="Validée")act=pend===s.id?'<button class="btn warn sm" onclick="askCancel(\''+s.id+'\')">Confirmer l’annulation</button>':'<button class="btn alt sm" onclick="askCancel(\''+s.id+'\')">Annuler</button>';
+h+='<tr class="'+(si%2?"b":"")+'">'+r.map(function(c,ci){var v=c;if((ci===4||ci===6||ci>=8)&&c!=="")v=eur(parseFloat(String(c).replace(",",".")));return"<td>"+esc(v)+"</td>"}).join("")+"<td>"+act+"</td></tr>"})});
+$("salesTbl").innerHTML=S.sales.length?h+"</tbody></table>":'<div class="empty">Aucune vente pour le moment. Validez une vente dans Caisse pour la voir apparaître ici.</div>';
+$("gList").innerHTML=S.guides.length?S.guides.map(function(g,i){return'<div class="line"><div class="n">'+esc(g.name)+'</div><input style="width:80px" value="'+g.pct+'" inputmode="decimal" aria-label="Remise en pourcentage pour '+esc(g.name)+'" onchange="updGuide('+i+',this.value)"> %<button class="btn warn sm" onclick="delGuide('+i+')">Supprimer</button></div>'}).join(""):'<div class="empty">Aucun guide enregistré.</div>';
+$("csv").value=csv();$("csvs").value=stockCsv();
+var ad=(S.adjusts||[]).slice(-10).reverse();$("adjList").innerHTML=ad.length?ad.map(function(a){return'<div class="line"><div class="n">'+esc(a.name)+'<small>'+new Date(a.t).toLocaleString("fr-FR")+'</small></div><b>'+a.old+' → '+a.new+'</b></div>'}).join(""):'<div class="empty">Aucune correction pour le moment.</div>';
+$("bk").textContent="À chaque modification, les données sont copiées à deux endroits de cet appareil, plus une copie par jour (7 jours conservés)"+(savedAt?". Dernière copie à "+savedAt.toLocaleTimeString("fr-FR"):"")+". Téléchargez aussi un fichier de temps en temps et gardez-le ailleurs (Fichiers, mail, Drive). Les photos ne sont pas incluses dans les sauvegardes : elles servent seulement à retrouver un article à la caisse.";
+$("bkList").innerHTML=copies().map(function(c,i){var d={};try{d=JSON.parse(c.j)}catch(e){}return'<div class="line"><div class="n">'+c.n+"<small>"+((d.products||[]).length)+" produits · "+((d.sales||[]).length)+' ventes</small></div><button class="btn '+(prs===i?"warn":"alt")+' sm" onclick="askRestore('+i+')">'+(prs===i?"Confirmer (remplace les données actuelles)":"Restaurer")+"</button></div>"}).join("")}
+render();
+</script>
+</body>
+</html>
