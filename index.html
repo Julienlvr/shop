@@ -67,10 +67,10 @@ textarea{width:100%;height:110px;font:12px/1.3 ui-monospace,Menlo,monospace}
 #toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 .big-in{width:100%;font-size:18px;padding:13px 14px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:12px}
+.tiles{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:118px;gap:8px;margin-top:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;scroll-snap-type:x proximity}.tiles .empty{grid-row:1/3;grid-column:1/span 3}.tile{scroll-snap-align:start}
 .tile{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 6px;color:var(--ink);font:600 14px "Familjen Grotesk",sans-serif;cursor:pointer}
 .tile small{font-weight:400;color:var(--mute)}.tile:disabled{opacity:.45;cursor:not-allowed}
-.tile img,.tile .ph{width:68px;height:68px}
+.tile img,.tile .ph{width:52px;height:52px}
 .thb{display:inline-flex;flex-direction:column;align-items:center;cursor:pointer;flex:none}
 .thb img,.thb .ph{width:52px;height:52px}
 img{object-fit:cover;border-radius:10px;display:block}
@@ -137,6 +137,11 @@ img{object-fit:cover;border-radius:10px;display:block}
 <section id="v-reglages" hidden>
 <div class="panel"><h2>Guides et remises</h2><div id="gList"></div>
 <div class="row" style="margin-top:10px"><input class="grow" id="gn" placeholder="Nom du guide"><input id="gp" placeholder="Remise %" inputmode="decimal" style="width:100px"><button class="btn" onclick="addGuide()">Ajouter</button></div></div>
+<div class="panel"><h2>Google Sheet</h2>
+<p class="hint" id="sheetSt"></p>
+<div class="row"><input class="grow" id="shUrl" placeholder="Adresse du script (https://script.google.com/macros/s/…/exec)" autocapitalize="off" spellcheck="false"></div>
+<div class="row" style="margin-top:8px"><input class="grow" id="shTok" placeholder="Code secret (le même que dans le script)" autocapitalize="off" spellcheck="false"><button class="btn" onclick="saveSheet()">Enregistrer</button></div>
+<div class="row" style="margin-top:8px"><button class="btn alt" onclick="testSheet()">Tester la connexion</button><button class="btn alt" onclick="resendAll()">Tout renvoyer</button></div></div>
 <div class="panel"><h2>Corrections de stock</h2><p class="hint">Les 10 dernières corrections (stock compté différent du stock de l’application).</p><div id="adjList"></div></div>
 <div class="panel"><h2>Sauvegardes</h2>
 <p class="hint" id="bk"></p>
@@ -164,7 +169,7 @@ function rd(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}cat
 function fixS(d){if(!d||!Array.isArray(d.products)||!Array.isArray(d.sales))return null;d.guides=Array.isArray(d.guides)?d.guides:[];delete d.cats;return d}
 var S=fixS(rd(KEY))||fixS(rd(KC))||fixS(JSON.parse(JSON.stringify(DEMO))),cart={},pay="Carte",gsel="",pend=null,pdel=null,prs=null,savedAt=null,newImg="";
 function noImg(){return JSON.stringify(S,function(k,v){return k==="img"?undefined:v})}
-function save(){var j=JSON.stringify(S);try{localStorage.setItem(KEY,j);var nj=noImg();localStorage.setItem(KC,nj);var b=rd(KB)||[],d=new Date().toISOString().slice(0,10);b=b.filter(function(x){return x.d!==d});b.push({d:d,j:nj});localStorage.setItem(KB,JSON.stringify(b.slice(-7)));savedAt=new Date()}catch(e){toast("Sauvegarde impossible : espace plein")}}
+function save(){var j=JSON.stringify(S);try{localStorage.setItem(KEY,j);var nj=noImg();localStorage.setItem(KC,nj);var b=rd(KB)||[],d=new Date().toISOString().slice(0,10);b=b.filter(function(x){return x.d!==d});b.push({d:d,j:nj});localStorage.setItem(KB,JSON.stringify(b.slice(-7)));savedAt=new Date()}catch(e){toast("Sauvegarde impossible : espace plein")}if(cfg().url){var x=q();x.stock=true;qsave(x);schedSync()}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function eur(n){return n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})}
 function r2(n){return Math.round(n*100)/100}
@@ -199,8 +204,8 @@ function clearCart(){cart={};gsel="";$("given").value="";render();toast("Vente e
 function checkout(){var ks=Object.keys(cart);if(!ks.length)return;var k0=calc().tot,gv0=parse($("given").value);if(pay==="Mixte"&&!(gv0>0&&gv0<k0))return;if(pay==="Espèces"&&gv0!=null&&gv0<k0)return;var g=guide(),d=pct(),t=0;S.seq=S.sales.reduce(function(m,s){return Math.max(m,parseInt(String(s.id).slice(2),10)||0)},S.seq||0)+1;
 var items=ks.map(function(c){var p=find(c);p.qty-=cart[c];t+=lt(cart[c],p.price,d);return{code:c,name:p.name,qty:cart[c],price:p.price}});
 S.sales.push({id:"V-"+String(S.seq).padStart(4,"0"),time:new Date().toISOString(),items:items,pct:d,guide:g?g.name:"",total:r2(t),pay:pay,cash:pay==="Mixte"?gv0:pay==="Espèces"?r2(t):0,card:pay==="Mixte"?r2(t-gv0):pay==="Carte"?r2(t):0,status:"Validée"});
-var rend=pay==="Espèces"&&gv0!=null?" — rendre "+eur(r2(gv0-t)):"";save();cart={};gsel="";$("given").value="";render();toast("Vente enregistrée : "+eur(r2(t))+" ("+pay+")"+rend)}
-function askCancel(id){if(pend===id){var s=S.sales.find(function(x){return x.id===id});S.sales=S.sales.filter(function(x){return x.id!==id});s.items.forEach(function(i){var p=find(i.code);if(p)p.qty+=i.qty});pend=null;save();render();toast("Vente "+id+" annulée, stock rétabli");return}pend=id;setTimeout(function(){if(pend===id){pend=null;render()}},4000);render()}
+var rend=pay==="Espèces"&&gv0!=null?" — rendre "+eur(r2(gv0-t)):"";save();ql(S.sales[S.sales.length-1]);cart={};gsel="";$("given").value="";render();toast("Vente enregistrée : "+eur(r2(t))+" ("+pay+")"+rend)}
+function askCancel(id){if(pend===id){var s=S.sales.find(function(x){return x.id===id});S.sales=S.sales.filter(function(x){return x.id!==id});s.items.forEach(function(i){var p=find(i.code);if(p)p.qty+=i.qty});pend=null;save();qev({type:"cancel",id:id});render();toast("Vente "+id+" annulée, stock rétabli");return}pend=id;setTimeout(function(){if(pend===id){pend=null;render()}},4000);render()}
 
 function addProduct(){var n=$("nn").value.trim(),p=parseFloat($("np").value.replace(",",".")),q=parseInt($("nq").value,10),m=parseInt($("ns").value,10),b=parseFloat($("nb").value.replace(",","."));if(isNaN(p)||p<0){toast("Le prix est obligatoire");return}
 S.products.push({code:"P"+Date.now().toString(36),name:n||"Article "+(S.products.length+1),price:p,qty:isNaN(q)?0:q,min:isNaN(m)?3:m,buy:isNaN(b)||b<0?null:b,img:newImg});if(q>0)(S.deliveries=S.deliveries||[]).push({d:isoDay(),code:S.products[S.products.length-1].code,q:q});
@@ -211,6 +216,22 @@ function restock(c){var n=parseInt($("r-"+c).value,10);if(!n||n<1)return;find(c)
 function parse(v){v=parseFloat(String(v).replace(",","."));return isNaN(v)?null:v}
 function payUI(){var t=calc().tot,has=Object.keys(cart).length>0,g=parse($("given").value),ok=has,msg="";$("cashbox").hidden=pay==="Carte"||!has;if(pay==="Espèces"){$("givenlbl").textContent="Somme donnée par le client";if(g!=null){if(g>=t)msg="À rendre : "+eur(r2(g-t));else{msg="Il manque "+eur(r2(t-g));ok=false}}}else if(pay==="Mixte"){$("givenlbl").textContent="Part payée en espèces";if(g==null||g<=0||g>=t){msg="Part entre 0 et "+eur(t);ok=false}else msg="Reste par carte : "+eur(r2(t-g))}$("chgmsg").textContent=msg;$("ok").disabled=!ok}
 function fixQty(c){var n=parseInt($("k-"+c).value,10);if(isNaN(n)||n<0){toast("Saisissez le stock réel compté");return}var p=find(c);(S.adjusts=S.adjusts||[]).push({t:new Date().toISOString(),code:c,name:p.name,old:p.qty,new:n});p.qty=n;if(cart[c]>n){if(n>0)cart[c]=n;else delete cart[c]}save();render();toast("Stock corrigé : "+n)}
+var KS="caisse-peche-sheet",KQ="caisse-peche-file",syncT=null,syncing=false,syncMsg="";
+function cfg(){var c=rd(KS);return c&&c.url?c:{url:"",token:""}}
+function q(){var x=rd(KQ);return x&&Array.isArray(x.ev)?x:{ev:[],stock:false}}
+function qsave(x){try{localStorage.setItem(KQ,JSON.stringify(x))}catch(e){}}
+function schedSync(){clearTimeout(syncT);syncT=setTimeout(flush,1500)}
+function qev(ev){if(!cfg().url)return;var x=q();x.ev.push(ev);qsave(x);schedSync()}
+function saleRows(s){var d=dt(s),sp=split(s);return s.items.map(function(i,n){return[d[0],s.id,i.name,i.qty,i.price,s.guide||"",lt(i.qty,i.price,s.pct),s.pay,n===0?sp.card:"",n===0?sp.cash:""]})}
+function ql(s){qev({type:"sale",id:s.id,rows:saleRows(s)})}
+function stockRows(){var D=S.deliveries||[],ds=D.map(function(x){return x.d}).filter(function(d,i,a){return a.indexOf(d)===i}).sort();return[["Article","Prix d’achat (€)","Prix de vente (€)","Quantité","Seuil d’alerte"].concat(ds.map(function(d){return"Livraison du "+new Date(d).toLocaleDateString("fr-FR")}))].concat(S.products.map(function(p){return[p.name,p.buy==null?"":p.buy,p.price,p.qty,p.min].concat(ds.map(function(d){var s=D.filter(function(x){return x.d===d&&x.code===p.code}).reduce(function(a,x){return a+x.q},0);return s||""}))}))}
+function post(o){var c=cfg();o.token=c.token;return fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function flush(){if(!cfg().url||syncing)return;var x0=q();if(!x0.ev.length&&!x0.stock)return;syncing=true;(function next(){var x=q(),job=x.ev.length?x.ev[0]:(x.stock?{type:"stock",rows:stockRows()}:null);if(!job){syncing=false;syncMsg="Google Sheet à jour.";sUI();return}post(job).then(function(r){if(!r.ok)throw new Error(r.error||"refusé");var y=q();if(job.type==="stock")y.stock=false;else y.ev.shift();qsave(y);next()}).catch(function(e){syncing=false;syncMsg="Envoi impossible : "+e.message+". Nouvel essai plus tard.";sUI()})})()}
+function sUI(){var c=cfg(),x=q(),n=x.ev.length+(x.stock?1:0);$("sheetSt").textContent=!c.url?"Pas encore relié : saisissez l’adresse du script et le code secret.":(n?n+" envoi(s) en attente. ":"")+(syncMsg||"Relié au Google Sheet.")}
+function saveSheet(){var o={url:$("shUrl").value.trim(),token:$("shTok").value.trim()};try{localStorage.setItem(KS,JSON.stringify(o))}catch(e){}toast("Réglages enregistrés");sUI();if(o.url){var x=q();x.stock=true;qsave(x);schedSync()}}
+function testSheet(){saveSheet();post({type:"ping"}).then(function(r){toast(r.ok?"Connexion réussie":"Refusé : "+(r.error||"erreur"))}).catch(function(e){toast("Échec de la connexion : "+e.message)})}
+function resendAll(){if(!cfg().url){toast("Saisissez d’abord l’adresse du script");return}qsave({ev:S.sales.map(function(s){return{type:"sale",id:s.id,rows:saleRows(s)}}),stock:true});syncMsg="";toast("Renvoi en cours…");flush()}
+window.addEventListener("online",flush);setTimeout(flush,3000);
 function askDel(c){if(pdel===c){S.products=S.products.filter(function(p){return p.code!==c});delete cart[c];pdel=null;save();render();toast("Produit supprimé");return}pdel=c;setTimeout(function(){if(pdel===c){pdel=null;render()}},4000);render()}
 function addGuide(){var n=$("gn").value.trim(),p=parseFloat($("gp").value.replace(",","."));if(!n||isNaN(p)||p<0||p>100){toast("Nom et remise entre 0 et 100 %");return}S.guides.push({name:n,pct:p});$("gn").value="";$("gp").value="";save();render()}
 function updGuide(i,v){v=parseFloat(String(v).replace(",","."));if(isNaN(v)||v<0||v>100)return;S.guides[i].pct=v;save();render()}
@@ -248,7 +269,7 @@ S.sales.slice().reverse().forEach(function(s,si){rows(s).forEach(function(r,ri){
 h+='<tr class="'+(si%2?"b":"")+'">'+r.map(function(c,ci){var v=c;if((ci===4||ci===6||ci>=8)&&c!=="")v=eur(parseFloat(String(c).replace(",",".")));return"<td>"+esc(v)+"</td>"}).join("")+"<td>"+act+"</td></tr>"})});
 $("salesTbl").innerHTML=S.sales.length?h+"</tbody></table>":'<div class="empty">Aucune vente pour le moment. Validez une vente dans Caisse pour la voir apparaître ici.</div>';
 $("gList").innerHTML=S.guides.length?S.guides.map(function(g,i){return'<div class="line"><div class="n">'+esc(g.name)+'</div><input style="width:80px" value="'+g.pct+'" inputmode="decimal" aria-label="Remise en pourcentage pour '+esc(g.name)+'" onchange="updGuide('+i+',this.value)"> %<button class="btn warn sm" onclick="delGuide('+i+')">Supprimer</button></div>'}).join(""):'<div class="empty">Aucun guide enregistré.</div>';
-$("csv").value=csv();$("csvs").value=stockCsv();
+$("csv").value=csv();$("csvs").value=stockCsv();sUI();var cf=cfg();if(document.activeElement!==$("shUrl"))$("shUrl").value=cf.url;if(document.activeElement!==$("shTok"))$("shTok").value=cf.token;
 var ad=(S.adjusts||[]).slice(-10).reverse();$("adjList").innerHTML=ad.length?ad.map(function(a){return'<div class="line"><div class="n">'+esc(a.name)+'<small>'+new Date(a.t).toLocaleString("fr-FR")+'</small></div><b>'+a.old+' → '+a.new+'</b></div>'}).join(""):'<div class="empty">Aucune correction pour le moment.</div>';
 $("bk").textContent="À chaque modification, les données sont copiées à deux endroits de cet appareil, plus une copie par jour (7 jours conservés)"+(savedAt?". Dernière copie à "+savedAt.toLocaleTimeString("fr-FR"):"")+". Téléchargez aussi un fichier de temps en temps et gardez-le ailleurs (Fichiers, mail, Drive). Les photos ne sont pas incluses dans les sauvegardes : elles servent seulement à retrouver un article à la caisse.";
 $("bkList").innerHTML=copies().map(function(c,i){var d={};try{d=JSON.parse(c.j)}catch(e){}return'<div class="line"><div class="n">'+c.n+"<small>"+((d.products||[]).length)+" produits · "+((d.sales||[]).length)+' ventes</small></div><button class="btn '+(prs===i?"warn":"alt")+' sm" onclick="askRestore('+i+')">'+(prs===i?"Confirmer (remplace les données actuelles)":"Restaurer")+"</button></div>"}).join("")}
